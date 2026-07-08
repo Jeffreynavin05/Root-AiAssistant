@@ -1,0 +1,7 @@
+google-genai>=0.3.0
+python-dotenv
+pyttsx3
+SpeechRecognition
+pyaudio
+pdfplumber
+pyautogui

@@ -1,0 +1,47 @@
+import io
+from google import genai
+from google.genai import types
+from config import GEMINI_API_KEY, GEMINI_MODEL
+from brain.llm import describe_api_error
+
+client = genai.Client(api_key=GEMINI_API_KEY)
+
+
+def _capture_screenshot_bytes() -> bytes:
+    import pyautogui  # imported lazily so the rest of the app works without it installed
+    img = pyautogui.screenshot()
+    buf = io.BytesIO()
+    img.save(buf, format="PNG")
+    return buf.getvalue()
+
+
+def view_screen(question: str = None) -> str:
+    """Take a fresh screenshot and answer a question about it (or describe it by default).
+
+    Called fresh each time, so follow-up questions ("what does that error mean?")
+    naturally re-check the current screen rather than relying on a stale cached image.
+    """
+    if not question:
+        question = "What's the main thing on the screen right now?"
+
+    image_bytes = _capture_screenshot_bytes()
+    try:
+        response = client.models.generate_content(
+            model=GEMINI_MODEL,
+            contents=[
+                types.Part.from_bytes(data=image_bytes, mime_type="image/png"),
+                question,
+            ],
+            config=types.GenerateContentConfig(
+                system_instruction=(
+                    "You are a voice assistant describing a screenshot out loud. Answer in "
+                    "2-3 short, natural spoken sentences — no markdown, no bullet lists, no "
+                    "exhaustive element-by-element breakdown. Focus only on what's relevant "
+                    "to the question. Only go into more detail if the user explicitly asks "
+                    "for it (e.g. 'describe everything' or 'give me the full details')."
+                ),
+            ),
+        )
+        return response.text
+    except Exception as e:
+        return describe_api_error(e)

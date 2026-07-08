@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "root-assistant"
+version = "0.1.0"
+description = "A local voice-controlled assistant powered by Gemini"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+  "google-genai>=0.3.0",
+  "python-dotenv",
+  "pyttsx3",
+  "SpeechRecognition",
+  "pyaudio",
+  "pdfplumber",
+  "pyautogui"
+]
+
+[tool.setuptools]
+packages = ["brain", "tools", "voice"]
