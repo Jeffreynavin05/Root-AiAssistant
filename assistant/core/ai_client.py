@@ -28,11 +28,17 @@ class GeminiProvider:
     """The only provider implemented today."""
 
     def __init__(self, api_key: str, model: str):
-        self._client = genai.Client(api_key=api_key)
+        self._api_key = api_key
         self._model = model
+        self._client = None  # built lazily — importing this module shouldn't require a valid key
+
+    def _get_client(self):
+        if self._client is None:
+            self._client = genai.Client(api_key=self._api_key)
+        return self._client
 
     def generate(self, prompt: str, system: str) -> str:
-        response = self._client.models.generate_content(
+        response = self._get_client().models.generate_content(
             model=self._model,
             contents=prompt,
             config=types.GenerateContentConfig(system_instruction=system),
@@ -55,6 +61,8 @@ def describe_api_error(e: Exception) -> str:
 
     if isinstance(e, (socket.gaierror, ConnectionError, TimeoutError)):
         return "It looks like you're offline — I need an internet connection to reach the AI."
+    if isinstance(e, ValueError) and "API key" in str(e):
+        return "I don't have a Gemini API key configured — set GEMINI_API_KEY in your .env file."
     if isinstance(e, errors.ClientError) and getattr(e, "code", None) == 429:
         return (
             "I've hit my usage limit with Gemini for now. This resets daily — "

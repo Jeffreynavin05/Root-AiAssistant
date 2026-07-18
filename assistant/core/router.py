@@ -21,8 +21,16 @@ from assistant.core import ai_client, history, parser
 from assistant.core.memory import memory
 from assistant.commands import discover
 
-client = genai.Client(api_key=GEMINI_API_KEY)
 logger = logging.getLogger(__name__)
+
+_client = None  # built lazily — importing this module (e.g. for tests) shouldn't require a valid key
+
+
+def _get_client():
+    global _client
+    if _client is None:
+        _client = genai.Client(api_key=GEMINI_API_KEY)
+    return _client
 
 SYSTEM_INSTRUCTION = (
     "You are Root, a desktop voice assistant. Use the available tools "
@@ -106,7 +114,7 @@ def _handle_query_via_llm(query: str) -> str:
     """Send the query to Gemini with the tool list; run whatever it decides to call."""
     start = time.perf_counter()
     try:
-        response = client.models.generate_content(
+        response = _get_client().models.generate_content(
             model=GEMINI_MODEL,
             contents=query,
             config=types.GenerateContentConfig(

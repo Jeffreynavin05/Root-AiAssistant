@@ -4,7 +4,15 @@ from google.genai import types
 from assistant.core.config import GEMINI_API_KEY, GEMINI_MODEL
 from assistant.core.ai_client import describe_api_error
 
-client = genai.Client(api_key=GEMINI_API_KEY)
+_client = None  # built lazily — importing this module (e.g. for tests) shouldn't require a valid key
+
+
+def _get_client():
+    global _client
+    if _client is None:
+        _client = genai.Client(api_key=GEMINI_API_KEY)
+    return _client
+
 
 TOOL_SCHEMAS = [
     {
@@ -46,7 +54,7 @@ def view_screen(question: str = None) -> str:
 
     image_bytes = _capture_screenshot_bytes()
     try:
-        response = client.models.generate_content(
+        response = _get_client().models.generate_content(
             model=GEMINI_MODEL,
             contents=[
                 types.Part.from_bytes(data=image_bytes, mime_type="image/png"),
