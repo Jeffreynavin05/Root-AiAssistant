@@ -23,3 +23,6 @@ jobs:
     - name: Lint with py_compile
       run: |
         python -m compileall .
+    - name: Run tests with pytest
+      run: |
+        pytest

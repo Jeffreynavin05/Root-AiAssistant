@@ -1,10 +1,30 @@
 import io
 from google import genai
 from google.genai import types
-from config import GEMINI_API_KEY, GEMINI_MODEL
-from brain.llm import describe_api_error
+from assistant.core.config import GEMINI_API_KEY, GEMINI_MODEL
+from assistant.core.ai_client import describe_api_error
 
 client = genai.Client(api_key=GEMINI_API_KEY)
+
+TOOL_SCHEMAS = [
+    {
+        "name": "view_screen",
+        "description": (
+            "Look at what's currently on the user's screen and answer a question about it, "
+            "or describe it if no specific question is asked. Use this whenever the user asks "
+            "about 'the screen', 'what I'm looking at', an error message on screen, etc."
+        ),
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "question": {
+                    "type": "string",
+                    "description": "What to look for or answer. Defaults to a general description.",
+                }
+            },
+        },
+    },
+]
 
 
 def _capture_screenshot_bytes() -> bytes:
@@ -45,3 +65,9 @@ def view_screen(question: str = None) -> str:
         return response.text
     except Exception as e:
         return describe_api_error(e)
+
+
+def execute(action: str, **kwargs) -> str:
+    if action == "view_screen":
+        return view_screen(kwargs.get("question"))
+    raise ValueError(f"vision module cannot handle '{action}'")

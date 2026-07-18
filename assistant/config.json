@@ -1,0 +1,11 @@
+{
+  "assistant_name": "Root",
+  "wake_word": "root",
+  "gemini_model": "gemini-flash-latest",
+  "tts_driver": "nsss",
+  "downloads_dir": "~/Downloads",
+  "vscode_cmd": "code",
+  "default_weather_location": "New York",
+  "memory_max_turns": 5,
+  "parser_confidence_threshold": 0.82
+}

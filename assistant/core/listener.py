@@ -1,5 +1,9 @@
+import logging
+
 import speech_recognition as sr
-from voice import status
+from assistant.core import status
+
+logger = logging.getLogger(__name__)
 
 
 def take_command_mic() -> str:
@@ -15,9 +19,19 @@ def take_command_mic() -> str:
         status.show("recognizing", "Recognizing...")
         query = r.recognize_google(audio, language="en-IN")
         status.show("recognizing", f'Heard: "{query}"')
+        logger.info("Voice recognized: %r", query)
         return query
+    except sr.UnknownValueError:
+        status.show("error", "Didn't catch that")
+        logger.warning("Speech recognition could not understand audio")
+        return "None"
+    except sr.RequestError as e:
+        status.show("error", "No internet connection for speech recognition")
+        logger.warning("Speech recognition service unreachable (missing internet?): %s", e)
+        return "None"
     except Exception as e:
         status.show("error", f"Didn't catch that ({e})")
+        logger.warning("Unexpected error during speech recognition: %s", e)
         return "None"
 
 

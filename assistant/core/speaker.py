@@ -1,5 +1,5 @@
 import pyttsx3
-from config import TTS_DRIVER
+from assistant.core.config import TTS_DRIVER
 
 _engine = pyttsx3.init(TTS_DRIVER)
 

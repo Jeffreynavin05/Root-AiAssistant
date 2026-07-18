@@ -18,5 +18,12 @@ dependencies = [
   "pyautogui"
 ]
 
+[project.optional-dependencies]
+dev = ["pytest"]
+
 [tool.setuptools]
-packages = ["brain", "tools", "voice"]
+packages = ["assistant", "assistant.core", "assistant.commands"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
